@@ -1,0 +1,14 @@
+# Secrets and credentials
+pull-secret*
+*.pull-secret
+kubeconfig
+*kubeconfig*
+
+# CRC runtime state and downloaded archives
+.crc/
+*.tar.xz
+*.crcbundle
+
+# Editor and OS noise
+.DS_Store
+*.swp
