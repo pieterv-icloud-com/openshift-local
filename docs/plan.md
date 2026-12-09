@@ -67,7 +67,8 @@ Run each script with `limactl shell openshift-local <repo>/scripts/<name>.sh`. T
 - Nested KVM is enabled on this host (`kvm_amd` nested=1, AMD SVM), and Lima 2.3.1 is installed.
 - Pull secret is at `.crc/pull-secret.json` in the repo (git-ignored, mode 600).
 - Phase 3 ran on this host. `scripts/lima-up.sh` created and started the `openshift-local` guest (8 vCPU, 20 GiB RAM, 100 GiB disk). Verified inside the guest: the pull secret is at `~/.crc/pull-secret.json` (mode 600), `libvirt`, `NetworkManager`, and `podman` are installed, `libvirtd` is active, `/dev/kvm` is present, and the user is in the `libvirt` and `kvm` groups. Group membership applies to new login sessions.
-- Phases 4 to 6 (CRC install, setup, start, verification) have not run yet.
+- Phases 5 and 6 (CRC setup, start, verification) have not run yet.
+- Phase 4 ran in the guest. `check-prereqs.sh` passes all required checks. `install-crc.sh` installed CRC 2.65.0 to `~/bin/crc` with a verified checksum. `configure-crc.sh` set the pull secret, 6 CPUs, 16384 MiB memory, and 50 GiB disk. The first preflight warned that the user was not in the `libvirt` group. Restarting the guest fixed it, since the old SSH session kept stale groups.
 - Earlier installer and preflight results still stand: `install-crc.sh` was verified end-to-end (crc 2.65.0 to `~/bin`), and the preflight reports the expected gaps for this host.
 - Existing Lima instance `podman` was left untouched.
 
