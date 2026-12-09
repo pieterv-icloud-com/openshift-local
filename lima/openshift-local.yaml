@@ -19,6 +19,6 @@ provision:
   script: |
     #!/bin/bash
     set -eux -o pipefail
-    dnf install -y libvirt NetworkManager podman
+    dnf install -y libvirt NetworkManager podman virtiofsd
     systemctl enable --now libvirtd NetworkManager
     usermod -aG libvirt,kvm "{{.User}}"

@@ -43,7 +43,7 @@ Set up OpenShift Local (CRC, OpenShift Container Platform preset) on a Bluefin h
 
 ### Phase 3: Create the Lima guest (host) (done)
 1. `scripts/lima-up.sh` creates the `openshift-local` instance from `lima/openshift-local.yaml`, starts it, and copies the pull secret in.
-2. The provision step installs `libvirt`, `NetworkManager`, and `podman` in the guest, and adds the user to the `libvirt` and `kvm` groups.
+2. The provision step installs `libvirt`, `NetworkManager`, `podman`, and `virtiofsd` in the guest, and adds the user to the `libvirt` and `kvm` groups. `virtiofsd` is required by `crc start`.
 
 ### Phase 4: Install and configure (inside the guest)
 Run each script with `limactl shell openshift-local <repo>/scripts/<name>.sh`. The repo is visible read-only at its host path.
@@ -67,7 +67,8 @@ Run each script with `limactl shell openshift-local <repo>/scripts/<name>.sh`. T
 - Nested KVM is enabled on this host (`kvm_amd` nested=1, AMD SVM), and Lima 2.3.1 is installed.
 - Pull secret is at `.crc/pull-secret.json` in the repo (git-ignored, mode 600).
 - Phase 3 ran on this host. `scripts/lima-up.sh` created and started the `openshift-local` guest (8 vCPU, 20 GiB RAM, 100 GiB disk). Verified inside the guest: the pull secret is at `~/.crc/pull-secret.json` (mode 600), `libvirt`, `NetworkManager`, and `podman` are installed, `libvirtd` is active, `/dev/kvm` is present, and the user is in the `libvirt` and `kvm` groups. Group membership applies to new login sessions.
-- Phases 5 and 6 (CRC setup, start, verification) have not run yet.
+- Phase 5 ran in the guest. `crc setup` finished. The first `crc start` failed with `Unable to find a satisfying virtiofsd`, because the provision step did not install `virtiofsd`. I installed it by hand with `dnf` in the guest, and the template now installs it. After that, `crc start` brought the cluster up. `crc status` reports the VM and OpenShift as Running. `oc get nodes` shows `crc` Ready. All cluster operators are Available and not Degraded. CRC logged a warning that operators were not stable after 11 minutes, but the cluster reached Running.
+- Phase 6 partly verified: `crc status`, `oc get nodes`, and `crc console --url` checked out. The browser check and the `crc stop && crc start` cycle have not run yet.
 - Phase 4 ran in the guest. `check-prereqs.sh` passes all required checks. `install-crc.sh` installed CRC 2.65.0 to `~/bin/crc` with a verified checksum. `configure-crc.sh` set the pull secret, 6 CPUs, 16384 MiB memory, and 50 GiB disk. The first preflight warned that the user was not in the `libvirt` group. Restarting the guest fixed it, since the old SSH session kept stale groups.
 - Earlier installer and preflight results still stand: `install-crc.sh` was verified end-to-end (crc 2.65.0 to `~/bin`), and the preflight reports the expected gaps for this host.
 - Existing Lima instance `podman` was left untouched.

@@ -21,7 +21,7 @@ Own the infrastructure layer: guest configuration, provisioning, nested virtuali
 
 **You Own**
 - Lima guest definition (`lima/openshift-local.yaml`)
-- Guest provisioning and setup (VM creation, software installation, group membership)
+- Guest provisioning and setup (VM creation, software installation including `virtiofsd` for `crc start`, group membership)
 - Nested virtualization configuration
 - Guest lifecycle (`limactl` commands, start/stop procedures)
 - Host prerequisites and documentation (`docs/install.md` Phase 1–2)
