@@ -109,4 +109,13 @@ crc stop && crc start
 - **`crc setup` fails on libvirt:** Confirm `libvirtd` is active in the guest and your user is in the `libvirt` group. Log out and back in after group changes.
 - **Preflight memory failure:** The guest must have more than `CRC_MEMORY_MIB` available. Raise `LIMA_MEMORY` and re-run `just up`, or lower the CRC memory setting.
 - **Pull secret not applied:** Confirm the file exists at `~/.crc/pull-secret.json` in the guest, then re-run `just up` and `just guest configure-crc`.
+- **CRC disk permission denied:** `just up` grants the libvirt `qemu` process traversal access to `~/.crc/machines/crc` and the paths above it. Re-run `just up`, then retry `crc start`.
+- **CRC start reports a stale `docker.sock`:** Restart the CRC daemon and remove only the stale socket, then retry:
+
+  ```bash
+  rm -f ~/.crc/machines/crc/docker.sock
+  systemctl --user restart crc-daemon.service
+  crc start
+  ```
+
 - **Cluster unstable under nested virt:** This is the unsupported part of the setup. Consider running CRC directly on the host instead.

@@ -33,6 +33,7 @@ Own the infrastructure layer: guest configuration, provisioning, nested virtuali
 **Quality Bar**
 - Lima template validates with `limactl validate`
 - Guest creation is fully automated via `just up`
+- Lima startup grants the CRC libvirt/qemu process traversal access to `~/.crc/machines/crc`
 - Sizing decisions are documented and justified
 - Nested virtualization prerequisites are explicitly checked in `just check-prereqs`
 - All provisioning is logged or scripted; no manual configuration inside the guest
