@@ -1,4 +1,3 @@
-   cat > /home/pietervandermerwe/repos/openshift-local/AGENTS.md << 'EOF'
 # Team Roles & Responsibilities
 
 This document defines the roles, ownership, and responsibilities for work on the openshift-local project. 
@@ -226,6 +225,7 @@ Own planning, standards, and quality gates. Ensure work is sequenced correctly, 
 - Troubleshooting covers common errors
 - Architecture decisions are explained
 - Current status is recorded in plan.md
+- If `docs/plan.md` is updated, `AGENTS.md` must also be updated in the same change to reflect it (roles, ownership, quality bars, and standards)
 
 ### Security
 - Pull secret is never committed (`.gitignore` excludes it)
@@ -238,4 +238,3 @@ Own planning, standards, and quality gates. Ensure work is sequenced correctly, 
 ## Questions?
 
 Refer to the [installation guide](docs/install.md) and [plan](docs/plan.md) for details. For role clarification, ask the Team Lead.
-EOF
