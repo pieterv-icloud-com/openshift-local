@@ -10,7 +10,7 @@ Set up OpenShift Local (CRC, OpenShift Container Platform preset) on a Bluefin h
 | vCPUs | 6 | Default, user said target has enough resources |
 | Memory | 16384 MiB | Default, user said target has enough resources |
 | Disk | 50 GiB | Default, user said target has enough resources |
-| Pull secret | `~/.crc/pull-secret.json` (outside repo) | User |
+| Pull secret | `.crc/pull-secret.json` (in repo, git-ignored) | User |
 | Start cluster in this session | No | User |
 
 ## Constraints
@@ -39,7 +39,7 @@ Set up OpenShift Local (CRC, OpenShift Container Platform preset) on a Bluefin h
 1. Confirm CPU virtualization (`vmx`/`svm`) is enabled in firmware.
 2. Confirm nested KVM: `cat /sys/module/kvm_intel/parameters/nested` (or `kvm_amd`) prints `Y`.
 3. Install Lima (`limactl` on PATH).
-4. Save the pull secret to `~/.crc/pull-secret.json` with mode 600 on the host. `lima-up.sh` copies it into the guest.
+4. Save the pull secret to `.crc/pull-secret.json` in the repo with mode 600 on the host. `lima-up.sh` copies it into the guest.
 
 ### Phase 3: Create the Lima guest (host)
 1. `scripts/lima-up.sh` creates the `openshift-local` instance from `lima/openshift-local.yaml`, starts it, and copies the pull secret in.

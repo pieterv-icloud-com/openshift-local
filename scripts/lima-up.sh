@@ -21,12 +21,12 @@ if [[ "$(limactl list "${LIMA_INSTANCE}" --format '{{.Status}}')" != "Running" ]
   limactl start --tty=false "${LIMA_INSTANCE}"
 fi
 
-if [[ -f "${CRC_PULL_SECRET_FILE}" ]]; then
+if [[ -f "${CRC_PULL_SECRET_HOST_FILE}" ]]; then
   limactl shell "${LIMA_INSTANCE}" sh -c 'mkdir -p "$HOME/.crc" && chmod 700 "$HOME/.crc"'
-  limactl copy "${CRC_PULL_SECRET_FILE}" "${LIMA_INSTANCE}:.crc/pull-secret.json"
+  limactl copy "${CRC_PULL_SECRET_HOST_FILE}" "${LIMA_INSTANCE}:.crc/pull-secret.json"
   limactl shell "${LIMA_INSTANCE}" sh -c 'chmod 600 "$HOME/.crc/pull-secret.json"'
 else
-  echo "Pull secret not found at ${CRC_PULL_SECRET_FILE}; not copied into the guest." >&2
+  echo "Pull secret not found at ${CRC_PULL_SECRET_HOST_FILE}; not copied into the guest." >&2
 fi
 
 echo "Guest '${LIMA_INSTANCE}' is running. Next, inside the guest:"

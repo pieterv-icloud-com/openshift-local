@@ -30,4 +30,4 @@ scripts/configure-crc.sh
 crc setup && crc start
 ```
 
-The pull secret is not stored in this repo. See [docs/install.md](docs/install.md#2-pull-secret).
+The pull secret is kept in `.crc/pull-secret.json` inside this repo and is git-ignored. See [docs/install.md](docs/install.md#2-pull-secret).

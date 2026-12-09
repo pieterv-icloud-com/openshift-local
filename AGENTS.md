@@ -217,7 +217,7 @@ Own planning, standards, and quality gates. Ensure work is sequenced correctly, 
 - All sizing and paths go in `config/crc.env`
 - No hardcoded values in scripts
 - Comments justify sizing decisions
-- Pull secret is not in the repo; path documented
+- Pull secret is in `.crc/pull-secret.json` (git-ignored); path documented
 
 ### Documentation
 - Steps are tested end-to-end before merge
@@ -229,7 +229,7 @@ Own planning, standards, and quality gates. Ensure work is sequenced correctly, 
 
 ### Security
 - Pull secret is never committed (`.gitignore` excludes it)
-- Secrets are stored outside the repo
+- Pull secret lives at `.crc/pull-secret.json` in the repo; it is git-ignored and never committed
 - File permissions are set correctly (600 for secrets)
 - No credentials in logs or error messages
 

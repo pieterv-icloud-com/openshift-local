@@ -20,15 +20,15 @@ Everything else (libvirt, NetworkManager, podman) is installed inside the guest.
 
 ## 2. Pull secret
 
-Download the pull secret from <https://console.redhat.com/openshift/create/local> and save it on the host:
+Download the pull secret from <https://console.redhat.com/openshift/create/local> and save it in the repo:
 
 ```bash
-mkdir -p ~/.crc
-mv ~/Downloads/pull-secret.txt ~/.crc/pull-secret.json   # adjust the source name
-chmod 600 ~/.crc/pull-secret.json
+mkdir -p .crc
+mv ~/Downloads/pull-secret.txt .crc/pull-secret.json   # adjust the source name
+chmod 600 .crc/pull-secret.json
 ```
 
-`scripts/lima-up.sh` copies it into the guest. Never commit the pull secret. `.gitignore` excludes common secret filenames, but keep the file outside the repo anyway.
+`scripts/lima-up.sh` copies it into the guest. The path `.crc/` is git-ignored, so the file is never committed. Do not move it into a tracked path or add it to git.
 
 ## 3. Create the guest
 
