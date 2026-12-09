@@ -24,32 +24,32 @@ Set up OpenShift Local (CRC, OpenShift Container Platform preset) on a Bluefin h
 - Lima manages the VM. CRC runs inside a new Lima instance named `openshift-local`.
 - Podman is installed inside the Lima instance.
 - Lima guest: Fedora, x86_64, `vmType: qemu`, `nestedVirtualization: true`. Sizing comes from `config/crc.env` (`LIMA_CPUS`, `LIMA_MEMORY`, `LIMA_DISK`).
-- Host runs `scripts/lima-up.sh`. The guest runs the CRC scripts through `limactl shell openshift-local`.
+- Host runs `just up`. The guest runs the CRC recipes through `just guest <recipe>`.
 
 ## Phases
 
 ### Phase 1: Repo scaffolding (done)
 - `config/crc.env`: shared settings sourced by the scripts.
-- `scripts/check-prereqs.sh`: read-only preflight. Exits non-zero on any required failure.
-- `scripts/install-crc.sh`: downloads the latest CRC from the OpenShift mirror, verifies SHA-256, installs to `~/bin`. Idempotent, `--force` reinstalls.
-- `scripts/configure-crc.sh`: applies config with `crc config set`. Skips the pull secret with a message if missing.
+- `just check-prereqs`: read-only preflight. Exits non-zero on any required failure.
+- `just install-crc`: downloads the latest CRC from the OpenShift mirror, verifies SHA-256, installs to `~/bin`. Idempotent, `force=yes` reinstalls.
+- `just configure-crc`: applies config with `crc config set`. Skips the pull secret with a message if missing.
 - `docs/install.md`, `README.md`, `.gitignore`.
 
 ### Phase 2: Host preparation (done)
 1. Confirm CPU virtualization (`vmx`/`svm`) is enabled in firmware.
 2. Confirm nested KVM: `cat /sys/module/kvm_intel/parameters/nested` (or `kvm_amd`) prints `Y`.
 3. Install Lima (`limactl` on PATH).
-4. Save the pull secret to `.crc/pull-secret.json` in the repo with mode 600 on the host. `lima-up.sh` copies it into the guest.
+4. Save the pull secret to `.crc/pull-secret.json` in the repo with mode 600 on the host. `just up` copies it into the guest.
 
 ### Phase 3: Create the Lima guest (host) (done)
-1. `scripts/lima-up.sh` creates the `openshift-local` instance from `lima/openshift-local.yaml`, starts it, and copies the pull secret in.
+1. `just up` creates the `openshift-local` instance from `lima/openshift-local.yaml`, starts it, and copies the pull secret in.
 2. The provision step installs `libvirt`, `NetworkManager`, `podman`, and `virtiofsd` in the guest, and adds the user to the `libvirt` and `kvm` groups. `virtiofsd` is required by `crc start`.
 
 ### Phase 4: Install and configure (inside the guest)
-Run each script with `limactl shell openshift-local <repo>/scripts/<name>.sh`. The repo is visible read-only at its host path.
-1. `check-prereqs.sh`. All required checks must PASS.
-2. `install-crc.sh`. The binary goes to `~/bin` in the guest.
-3. `configure-crc.sh`.
+Run each recipe with `just guest <recipe>`. The repo is visible read-only at its host path.
+1. `just guest check-prereqs`. All required checks must PASS.
+2. `just guest install-crc`. The binary goes to `~/bin` in the guest.
+3. `just guest configure-crc`.
 
 ### Phase 5: Setup and start (inside the guest)
 1. `crc setup`
@@ -76,6 +76,6 @@ Run each script with `limactl shell openshift-local <repo>/scripts/<name>.sh`. T
 ## Risks
 - CRC does not support nested virtualization. The cluster may fail to start or be unstable. The fallback is running CRC directly on the host.
 - Memory: the guest needs more than `CRC_MEMORY_MIB`, and the host needs room for the guest. `LIMA_MEMORY` is 20 GiB against CRC's 16 GiB.
-- Inside the guest, `check-prereqs.sh` counts vCPUs as physical cores. The check is weaker there than on bare metal.
+- Inside the guest, `just check-prereqs` counts vCPUs as physical cores. The check is weaker there than on bare metal.
 - Preset change after `crc setup` requires `crc delete` and `crc setup` again.
-- CRC versions move. `install-crc.sh` pulls `latest`, so pin a version if reproducibility matters.
+- CRC versions move. `just install-crc` pulls `latest`, so pin a version if reproducibility matters.

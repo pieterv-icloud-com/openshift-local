@@ -1,4 +1,4 @@
-# Lima guest that runs CRC. scripts/lima-up.sh creates it and overrides
+# Lima guest that runs CRC. `just up` creates it and overrides
 # cpus, memory, and disk from config/crc.env with --set.
 minimumLimaVersion: 2.0.0
 

@@ -32,9 +32,9 @@ Own the infrastructure layer: guest configuration, provisioning, nested virtuali
 
 **Quality Bar**
 - Lima template validates with `limactl validate`
-- Guest creation is fully automated via `scripts/lima-up.sh`
+- Guest creation is fully automated via `just up`
 - Sizing decisions are documented and justified
-- Nested virtualization prerequisites are explicitly checked in `check-prereqs.sh`
+- Nested virtualization prerequisites are explicitly checked in `just check-prereqs`
 - All provisioning is logged or scripted; no manual configuration inside the guest
 
 **Communication**
@@ -50,9 +50,9 @@ Own the infrastructure layer: guest configuration, provisioning, nested virtuali
 Own the installation and configuration scripts that run inside the guest. Ensure scripts are robust, idempotent, verifiable, and handle edge cases gracefully.
 
 **You Own**
-- Download, verification, and installation of the CRC binary (`scripts/install-crc.sh`)
-- Preflight checks and validation (`scripts/check-prereqs.sh`)
-- Configuration application and state management (`scripts/configure-crc.sh`)
+- Download, verification, and installation of the CRC binary (`just install-crc`)
+- Preflight checks and validation (`just check-prereqs`)
+- Configuration application and state management (`just configure-crc`)
 - Error handling, logging, and diagnostics in all scripts
 - Script testing and validation before merge
 - Documentation of script behavior and edge cases
@@ -62,7 +62,7 @@ Own the installation and configuration scripts that run inside the guest. Ensure
 
 **Quality Bar**
 - Every script is idempotent; re-running does not cause harm or duplicate work
-- Preflight (`check-prereqs.sh`) exits non-zero if any required condition fails
+- Preflight (`just check-prereqs`) exits non-zero if any required condition fails
 - CRC binary download is verified against published SHA-256
 - All scripts have clear error messages and exit codes
 - Configuration changes are applied atomically (no partial state)
@@ -200,13 +200,13 @@ Own planning, standards, and quality gates. Ensure work is sequenced correctly, 
 - [Plan: Installing OpenShift Local (CRC)](docs/plan.md) — decisions, phases, risks, current status
 - [Configuration](config/crc.env) — sizing, paths, URLs, and environment settings
 - [Lima Template](lima/openshift-local.yaml) — guest configuration and provisioning
-- [Scripts](scripts/) — lima-up.sh, check-prereqs.sh, install-crc.sh, configure-crc.sh
+- [Justfile](justfile) — host and guest recipes: up, check-prereqs, install-crc, configure-crc, crc-*
 
 ---
 
 ## Standards
 
-### Scripts
+### Recipes (justfile)
 - Must be idempotent (safe to re-run)
 - Must validate prerequisites and exit non-zero on failure
 - Must log what they do (echo messages, not silent)
