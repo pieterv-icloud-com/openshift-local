@@ -4,6 +4,8 @@ This guide runs CRC inside a Lima guest on a Bluefin host. The guest is named `o
 
 CRC does not officially support nested virtualization. This setup depends on it, so verify the cluster comes up before relying on it.
 
+Each step below shows the `scripts/` command. The [justfile](../justfile) provides the same steps as recipes, and `just` lists them. Host recipes (`just up`, `just shell`) run on the host. The rest run inside the guest, or from the host with `just guest <recipe>`, which needs `just` installed in the guest. Recipes exist for `check-prereqs`, `install-crc` (pass `force=yes` to reinstall), `configure-crc`, `crc-setup`, `crc-start`, `crc-status`, and `crc-stop`.
+
 ## 1. Host prerequisites
 
 - CPU virtualization enabled in firmware (`vmx` or `svm`).
