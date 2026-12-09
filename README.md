@@ -1,16 +1,27 @@
 # openshift-local
 
-Scripts and documentation for installing and running [OpenShift Local (CRC)](https://crc.dev/) on a Bluefin host.
+Scripts and documentation for running [OpenShift Local (CRC)](https://crc.dev/) inside a Lima guest on a Bluefin host.
 
 ## Layout
 
 - [docs/install.md](docs/install.md): full setup guide.
-- [config/crc.env](config/crc.env): sizing, preset, and paths used by the scripts.
-- `scripts/check-prereqs.sh`: read-only host preflight.
-- `scripts/install-crc.sh`: downloads and verifies the `crc` binary into `~/bin`.
-- `scripts/configure-crc.sh`: applies `config/crc.env` with `crc config set`.
+- [docs/plan.md](docs/plan.md): installation plan and status.
+- [lima/openshift-local.yaml](lima/openshift-local.yaml): Lima guest template with nested virtualization enabled.
+- [config/crc.env](config/crc.env): Lima and CRC sizing, preset, and paths.
+- `scripts/lima-up.sh`: host script. Creates and starts the guest, and copies the pull secret in.
+- `scripts/check-prereqs.sh`: read-only preflight, run inside the guest.
+- `scripts/install-crc.sh`: downloads and verifies the `crc` binary into `~/bin`, run inside the guest.
+- `scripts/configure-crc.sh`: applies `config/crc.env` with `crc config set`, run inside the guest.
 
 ## Quick start
+
+On the host:
+
+```bash
+scripts/lima-up.sh
+```
+
+Inside the guest (`limactl shell openshift-local`), with the repo at its host path:
 
 ```bash
 scripts/check-prereqs.sh
