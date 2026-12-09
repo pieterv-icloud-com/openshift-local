@@ -35,13 +35,13 @@ Set up OpenShift Local (CRC, OpenShift Container Platform preset) on a Bluefin h
 - `scripts/configure-crc.sh`: applies config with `crc config set`. Skips the pull secret with a message if missing.
 - `docs/install.md`, `README.md`, `.gitignore`.
 
-### Phase 2: Host preparation (on the 64 GB machine)
+### Phase 2: Host preparation (done)
 1. Confirm CPU virtualization (`vmx`/`svm`) is enabled in firmware.
 2. Confirm nested KVM: `cat /sys/module/kvm_intel/parameters/nested` (or `kvm_amd`) prints `Y`.
 3. Install Lima (`limactl` on PATH).
 4. Save the pull secret to `.crc/pull-secret.json` in the repo with mode 600 on the host. `lima-up.sh` copies it into the guest.
 
-### Phase 3: Create the Lima guest (host)
+### Phase 3: Create the Lima guest (host) (done)
 1. `scripts/lima-up.sh` creates the `openshift-local` instance from `lima/openshift-local.yaml`, starts it, and copies the pull secret in.
 2. The provision step installs `libvirt`, `NetworkManager`, and `podman` in the guest, and adds the user to the `libvirt` and `kvm` groups.
 
@@ -64,10 +64,12 @@ Run each script with `limactl shell openshift-local <repo>/scripts/<name>.sh`. T
 
 ## Status on the current host
 - Lima scaffolding added: `lima/openshift-local.yaml` and `scripts/lima-up.sh`. The template validates (`limactl validate`), and `limactl create` applies the `--set` sizing and `nestedVirtualization: true`. The test instance was deleted.
-- Nested KVM is enabled on this host (`nested=Y`), and Lima 2.3.1 is installed.
-- Not booted here. The 20 GiB guest would not fit in this host's ~3 GB free RAM. Boot verification happens on the target machine.
+- Nested KVM is enabled on this host (`kvm_amd` nested=1, AMD SVM), and Lima 2.3.1 is installed.
+- Pull secret is at `.crc/pull-secret.json` in the repo (git-ignored, mode 600).
+- Phase 3 ran on this host. `scripts/lima-up.sh` created and started the `openshift-local` guest (8 vCPU, 20 GiB RAM, 100 GiB disk). Verified inside the guest: the pull secret is at `~/.crc/pull-secret.json` (mode 600), `libvirt`, `NetworkManager`, and `podman` are installed, `libvirtd` is active, `/dev/kvm` is present, and the user is in the `libvirt` and `kvm` groups. Group membership applies to new login sessions.
+- Phases 4 to 6 (CRC install, setup, start, verification) have not run yet.
 - Earlier installer and preflight results still stand: `install-crc.sh` was verified end-to-end (crc 2.65.0 to `~/bin`), and the preflight reports the expected gaps for this host.
-- Existing Lima instance `default` was left untouched.
+- Existing Lima instance `podman` was left untouched.
 
 ## Risks
 - CRC does not support nested virtualization. The cluster may fail to start or be unstable. The fallback is running CRC directly on the host.
