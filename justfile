@@ -41,6 +41,9 @@ up:
       echo "Pull secret not found at ${CRC_PULL_SECRET_HOST_FILE}; not copied into the guest." >&2
     fi
 
+    # Guests created before `just` was added to the template need it installed here.
+    limactl shell "${LIMA_INSTANCE}" sh -c 'command -v just >/dev/null || sudo dnf install -y just'
+
     # CRC's libvirt/qemu process must traverse ~/.crc to access its qcow2 disk.
     limactl shell "${LIMA_INSTANCE}" sh -c 'chmod 711 "$HOME/.crc" "$HOME/.crc/machines" "$HOME/.crc/machines/crc" 2>/dev/null || true'
 
