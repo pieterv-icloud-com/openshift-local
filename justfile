@@ -256,6 +256,7 @@ crc-run:
 
     CRC_STATUS_JSON="$("${CRC}" status -o json 2>/dev/null || true)"
     if grep -qE '"openshiftStatus": *"Running"' <<<"${CRC_STATUS_JSON}"; then
+      echo "Cluster already running"
     else
       echo "Cluster not running; running crc-start"
       {{just_executable()}} crc-start
