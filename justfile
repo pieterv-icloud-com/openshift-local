@@ -13,6 +13,13 @@ up:
     #!/usr/bin/env bash
     set -euo pipefail
     source config/crc.env
+
+    # Validate before touching the VM, so an invalid secret never leaves the instance half-started.
+    if [[ -f "${CRC_PULL_SECRET_HOST_FILE}" ]] && ! python3 -c 'import json, sys; json.load(open(sys.argv[1]))' "${CRC_PULL_SECRET_HOST_FILE}" 2>/dev/null; then
+      echo "Pull secret at ${CRC_PULL_SECRET_HOST_FILE} is not valid JSON; fix it and re-run just up." >&2
+      exit 1
+    fi
+
     TEMPLATE="lima/openshift-local.yaml"
     EXISTING="$(limactl list -q)"
 
@@ -112,10 +119,12 @@ check-prereqs:
       fail "Free disk in \$HOME ${DISK_FREE_GIB} GiB < configured ${CRC_DISK_GIB} GiB"
     fi
 
-    if [[ -f "${CRC_PULL_SECRET_FILE}" ]]; then
-      pass "Pull secret present at ${CRC_PULL_SECRET_FILE}"
+    if [[ ! -f "${CRC_PULL_SECRET_FILE}" ]]; then
+      fail "Pull secret not found at ${CRC_PULL_SECRET_FILE}"
+    elif ! python3 -c 'import json, sys; json.load(open(sys.argv[1]))' "${CRC_PULL_SECRET_FILE}" 2>/dev/null; then
+      fail "Pull secret at ${CRC_PULL_SECRET_FILE} is not valid JSON"
     else
-      fail "Pull secret missing at ${CRC_PULL_SECRET_FILE}"
+      pass "Pull secret present and valid JSON at ${CRC_PULL_SECRET_FILE}"
     fi
 
     if [[ -x "${CRC_BIN_DIR}/crc" ]] || command -v crc >/dev/null 2>&1; then
@@ -182,6 +191,10 @@ configure-crc:
     "${CRC}" config set disk-size "${CRC_DISK_GIB}"
 
     if [[ -f "${CRC_PULL_SECRET_FILE}" ]]; then
+      if ! python3 -c 'import json, sys; json.load(open(sys.argv[1]))' "${CRC_PULL_SECRET_FILE}" 2>/dev/null; then
+        echo "Pull secret at ${CRC_PULL_SECRET_FILE} is not valid JSON; not configuring crc with it." >&2
+        exit 1
+      fi
       "${CRC}" config set pull-secret-file "${CRC_PULL_SECRET_FILE}"
     else
       echo "Pull secret not found at ${CRC_PULL_SECRET_FILE}; skipping pull-secret-file." >&2
@@ -207,8 +220,9 @@ crc-run:
     # Config is idempotent, so apply it on every run to keep crc in sync with config/crc.env.
     {{just_executable()}} configure-crc
 
-    # `crc setup` caches the bundle in ~/.crc/cache. No bundle means setup has not run.
-    if compgen -G "${HOME}/.crc/cache/*.crcbundle" >/dev/null; then
+    # `crc setup` caches the bundle in ~/.crc/cache. An interrupted setup can leave the bundle behind,
+    # so also require the marker that crc-setup writes only after a successful run.
+    if [[ -f "${HOME}/.crc/setup-complete" ]] && compgen -G "${HOME}/.crc/cache/*.crcbundle" >/dev/null; then
       echo "crc setup already done (bundle cached)"
     else
       echo "crc setup not done; running crc-setup"
@@ -222,9 +236,10 @@ crc-run:
       {{just_executable()}} crc-start
     fi
 
-# Guest: run `crc setup` (installs the bundle, takes a while)
+# Guest: run `crc setup` (installs the bundle, takes a while). Aborts after 30m and writes a marker on success.
 crc-setup:
-    crc setup
+    timeout 30m crc setup
+    touch "${HOME}/.crc/setup-complete"
 
 # Guest: run `crc start` (about 20 minutes on first start)
 crc-start:
