@@ -267,9 +267,20 @@ crc-setup:
     timeout 30m crc setup
     touch "${HOME}/.crc/setup-complete"
 
-# Guest: run `crc start` (about 20 minutes on first start)
+# Guest: run `crc start` (about 20 minutes on first start). Retries because the REST API token step can
+# time out while kube-apiserver is still coming up; re-running `crc start` resumes the existing VM.
 crc-start:
-    crc start
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for attempt in 1 2 3; do
+      if crc start; then
+        exit 0
+      fi
+      echo "crc start attempt ${attempt}/3 failed" >&2
+      sleep 60
+    done
+    echo "crc start failed after 3 attempts" >&2
+    exit 1
 
 # Guest: show cluster status
 crc-status:
