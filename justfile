@@ -47,7 +47,9 @@ up:
     # CRC's libvirt/qemu process must traverse ~/.crc to access its qcow2 disk.
     limactl shell "${LIMA_INSTANCE}" sh -c 'chmod 711 "$HOME/.crc" "$HOME/.crc/machines" "$HOME/.crc/machines/crc" 2>/dev/null || true'
 
-    echo "Guest '${LIMA_INSTANCE}' is running. Next: just guest check-prereqs"
+    echo "Guest '${LIMA_INSTANCE}' is running; checking prerequisites and bringing up CRC."
+    limactl shell "${LIMA_INSTANCE}" just --justfile "{{justfile()}}" --working-directory "{{justfile_directory()}}" check-prereqs
+    limactl shell "${LIMA_INSTANCE}" just --justfile "{{justfile()}}" --working-directory "{{justfile_directory()}}" crc-run
 
 # Host: open a shell in the guest
 shell:
