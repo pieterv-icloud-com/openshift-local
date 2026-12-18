@@ -126,7 +126,12 @@ check-prereqs:
     fi
 
     MEM_AVAILABLE_MIB="$(awk '/^MemAvailable:/ {print int($2/1024)}' /proc/meminfo)"
-    if (( MEM_AVAILABLE_MIB >= CRC_MEMORY_MIB )); then
+    # A running CRC VM already holds its RAM, so the free-memory check only applies before it starts.
+    CRC="$(command -v crc || echo "${CRC_BIN_DIR}/crc")"
+    CRC_STATUS_JSON="$("${CRC}" status -o json 2>/dev/null || true)"
+    if grep -qE '"crcStatus": *"Running"' <<<"${CRC_STATUS_JSON}"; then
+      pass "CRC VM already running; memory already allocated (available ${MEM_AVAILABLE_MIB} MiB)"
+    elif (( MEM_AVAILABLE_MIB >= CRC_MEMORY_MIB )); then
       pass "Available memory ${MEM_AVAILABLE_MIB} MiB >= configured ${CRC_MEMORY_MIB} MiB"
     else
       fail "Available memory ${MEM_AVAILABLE_MIB} MiB < configured ${CRC_MEMORY_MIB} MiB"
@@ -249,8 +254,8 @@ crc-run:
       {{just_executable()}} crc-setup
     fi
 
-    if "${CRC}" status -o json 2>/dev/null | grep -qE '"crcStatus": *"Running"'; then
-      echo "Cluster already running"
+    CRC_STATUS_JSON="$("${CRC}" status -o json 2>/dev/null || true)"
+    if grep -qE '"openshiftStatus": *"Running"' <<<"${CRC_STATUS_JSON}"; then
     else
       echo "Cluster not running; running crc-start"
       {{just_executable()}} crc-start
