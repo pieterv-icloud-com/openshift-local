@@ -83,6 +83,12 @@ eval "$(crc oc-env)"
 oc whoami
 ```
 
+Or, from inside the guest, let `just` run only the steps that are still needed (install, configure, setup, start):
+
+```bash
+just crc-run
+```
+
 `crc start` prints the `kubeadmin` password and the console URL. Retrieve them later with:
 
 ```bash

@@ -190,6 +190,38 @@ configure-crc:
 
     "${CRC}" config view
 
+# Guest: bring the cluster up. Runs only the steps that are still needed.
+crc-run:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source config/crc.env
+
+    CRC="$(command -v crc || true)"
+    CRC="${CRC:-${CRC_BIN_DIR}/crc}"
+    if [[ ! -x "${CRC}" ]]; then
+      echo "crc not installed; running install-crc"
+      {{just_executable()}} install-crc
+      CRC="${CRC_BIN_DIR}/crc"
+    fi
+
+    # Config is idempotent, so apply it on every run to keep crc in sync with config/crc.env.
+    {{just_executable()}} configure-crc
+
+    # `crc setup` caches the bundle in ~/.crc/cache. No bundle means setup has not run.
+    if compgen -G "${HOME}/.crc/cache/*.crcbundle" >/dev/null; then
+      echo "crc setup already done (bundle cached)"
+    else
+      echo "crc setup not done; running crc-setup"
+      {{just_executable()}} crc-setup
+    fi
+
+    if "${CRC}" status -o json 2>/dev/null | grep -qE '"crcStatus": *"Running"'; then
+      echo "Cluster already running"
+    else
+      echo "Cluster not running; running crc-start"
+      {{just_executable()}} crc-start
+    fi
+
 # Guest: run `crc setup` (installs the bundle, takes a while)
 crc-setup:
     crc setup
