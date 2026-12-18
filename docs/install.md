@@ -42,6 +42,8 @@ just up
 
 This creates the `openshift-local` instance from [lima/openshift-local.yaml](../lima/openshift-local.yaml), sized from `config/crc.env`. It starts the guest, installs libvirt, NetworkManager, and podman, and copies the pull secret in. The recipe is idempotent.
 
+`just up` also runs `just crc-run` in the guest, so CRC is installed, set up, and started by the same command. To stop the cluster and the guest, run `just down` on the host. Nothing is deleted.
+
 Open a shell in the guest with `limactl shell openshift-local`. The repo is mounted read-only at its host path, so the recipes run inside the guest as-is.
 
 ## 4. Check the guest

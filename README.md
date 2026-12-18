@@ -18,14 +18,9 @@ On the host:
 just up
 ```
 
-Inside the guest (`limactl shell openshift-local`), with the repo at its host path:
+`just up` creates and starts the guest, copies in the pull secret, checks prerequisites, and runs `just crc-run` inside the guest. `just crc-run` installs CRC if it is missing, applies the configuration, runs `crc setup` if it has not run yet, and starts the cluster if it is not running. It skips any step that is already done. The individual recipes (`install-crc`, `configure-crc`, `crc-setup`, `crc-start`) are still available inside the guest.
 
-```bash
-just check-prereqs
-just crc-run
-```
-
-`just crc-run` installs CRC if it is missing, applies the configuration, runs `crc setup` if it has not run yet, and starts the cluster if it is not running. It skips any step that is already done. The individual recipes (`install-crc`, `configure-crc`, `crc-setup`, `crc-start`) are still available.
+To stop the cluster and the guest, run `just down` on the host. It does not delete anything, so `just up` brings the cluster back.
 
 Install [just](https://just.systems/) on the host and in the guest. From the host, `just guest <recipe>` runs a guest recipe through `limactl shell`.
 

@@ -51,6 +51,21 @@ up:
     limactl shell "${LIMA_INSTANCE}" just --justfile "{{justfile()}}" --working-directory "{{justfile_directory()}}" check-prereqs
     limactl shell "${LIMA_INSTANCE}" just --justfile "{{justfile()}}" --working-directory "{{justfile_directory()}}" crc-run
 
+# Host: stop the CRC cluster, then stop the Lima guest. Does not delete anything.
+down:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source config/crc.env
+
+    if [[ "$(limactl list "${LIMA_INSTANCE}" --format '{{ "{{" }}.Status{{ "}}" }}' 2>/dev/null)" != "Running" ]]; then
+      echo "Guest '${LIMA_INSTANCE}' is not running; nothing to stop."
+      exit 0
+    fi
+
+    limactl shell "${LIMA_INSTANCE}" sh -c 'if crc status -o json 2>/dev/null | grep -qE "\"crcStatus\": *\"Running\""; then crc stop; else echo "Cluster not running."; fi'
+    limactl stop "${LIMA_INSTANCE}"
+    echo "Guest '${LIMA_INSTANCE}' stopped."
+
 # Host: open a shell in the guest
 shell:
     limactl shell {{instance}}
