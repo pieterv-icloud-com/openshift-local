@@ -42,7 +42,7 @@ just up
 
 This creates the `openshift-local` instance from [lima/openshift-local.yaml](../lima/openshift-local.yaml), sized from `config/crc.env`. It starts the guest, installs libvirt, NetworkManager, and podman, and copies the pull secret in. The recipe is idempotent.
 
-`just up` also runs `just crc-run` in the guest, so CRC is installed, set up, and started by the same command. To stop the cluster and the guest, run `just down` on the host. Nothing is deleted.
+`just up` also runs `just install-k9s` and `just crc-run` in the guest, so k9s, CRC, and the cluster are installed, set up, and started by the same command. To stop the cluster and the guest, run `just down` on the host. Nothing is deleted.
 
 Open a shell in the guest with `limactl shell openshift-local`. The repo is mounted read-only at its host path, so the recipes run inside the guest as-is.
 
@@ -102,8 +102,17 @@ crc console --credentials
 ```bash
 crc status              # cluster should be Running
 oc get nodes            # one node in Ready state
-crc console --url       # console should be reachable from the host browser
 ```
+
+Open the console from the host browser. Run this on the host and leave it running:
+
+```bash
+just console
+```
+
+This adds `console-openshift-console.apps-crc.testing` and `oauth-openshift.apps-crc.testing` to `/etc/hosts` (if missing) and forwards host port 443 to the console in the guest. It asks for your sudo password, because port 443 is privileged. Then open https://console-openshift-console.apps-crc.testing/ and log in. Stop the forward with Ctrl-C. Get the passwords inside the guest with `crc console --credentials`.
+
+To browse the cluster in the terminal, run `just k9s` on the host. k9s runs in the guest against the CRC kubeconfig. Quit with `:q`.
 
 Confirm the cluster survives a restart of the guest:
 
@@ -117,6 +126,8 @@ crc stop && crc start
 - **`crc setup` fails on libvirt:** Confirm `libvirtd` is active in the guest and your user is in the `libvirt` group. Log out and back in after group changes.
 - **Preflight memory failure:** The guest must have more than `CRC_MEMORY_MIB` available. Raise `LIMA_MEMORY` and re-run `just up`, or lower the CRC memory setting.
 - **Pull secret not applied:** Confirm the file exists at `~/.crc/pull-secret.json` in the guest, then re-run `just up` and `just guest configure-crc`.
+- **`just console` fails to bind port 443:** Another process is using host port 443. Stop it, then re-run `just console`. The OAuth login redirects to port 443, so the forward cannot use another port.
+- **k9s prints usage text instead of the TUI:** `limactl shell` sets `TERM=dumb`. `just k9s` passes the host `TERM` through; run it from a real terminal, not a pipe.
 - **CRC disk permission denied:** `just up` grants the libvirt `qemu` process traversal access to `~/.crc/machines/crc` and the paths above it. Re-run `just up`, then retry `crc start`.
 - **CRC start reports a stale `docker.sock`:** Restart the CRC daemon and remove only the stale socket, then retry:
 

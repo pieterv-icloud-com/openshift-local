@@ -47,7 +47,8 @@ up:
     # CRC's libvirt/qemu process must traverse ~/.crc to access its qcow2 disk.
     limactl shell "${LIMA_INSTANCE}" sh -c 'chmod 711 "$HOME/.crc" "$HOME/.crc/machines" "$HOME/.crc/machines/crc" 2>/dev/null || true'
 
-    echo "Guest '${LIMA_INSTANCE}' is running; checking prerequisites and bringing up CRC."
+    echo "Guest '${LIMA_INSTANCE}' is running; installing k9s, checking prerequisites, and bringing up CRC."
+    limactl shell "${LIMA_INSTANCE}" just --justfile "{{justfile()}}" --working-directory "{{justfile_directory()}}" install-k9s
     limactl shell "${LIMA_INSTANCE}" just --justfile "{{justfile()}}" --working-directory "{{justfile_directory()}}" check-prereqs
     limactl shell "${LIMA_INSTANCE}" just --justfile "{{justfile()}}" --working-directory "{{justfile_directory()}}" crc-run
 
@@ -69,6 +70,40 @@ down:
 # Host: open a shell in the guest
 shell:
     limactl shell {{instance}}
+
+# Host: open k9s in the guest, connected to the CRC cluster. Quit k9s with :q.
+k9s:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # limactl shell does not forward TERM (the guest gets TERM=dumb), and k9s needs a real terminal type.
+    TERM_VALUE="${TERM:-dumb}"
+    if [[ "${TERM_VALUE}" == "dumb" ]]; then TERM_VALUE="xterm-256color"; fi
+    limactl shell {{instance}} env TERM="${TERM_VALUE}" sh -c 'test -x "$HOME/bin/k9s" || { echo "k9s not installed; run just install-k9s in the guest" >&2; exit 1; }; KUBECONFIG="$HOME/.crc/machines/crc/kubeconfig" exec "$HOME/bin/k9s"'
+
+# Host: forward the CRC console to https://console-openshift-console.apps-crc.testing on this machine. Runs in the foreground; Ctrl-C stops it.
+console:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source config/crc.env
+
+    # Use the askpass helper when one is configured; otherwise sudo prompts on this terminal.
+    SUDO=(sudo)
+    if [[ -n "${SUDO_ASKPASS:-}" ]]; then SUDO=(sudo -A); fi
+
+    # The console and OAuth hostnames must resolve to this machine. Add them once.
+    HOSTS_LINE="127.0.0.1 console-openshift-console.apps-crc.testing oauth-openshift.apps-crc.testing"
+    if ! grep -qF "console-openshift-console.apps-crc.testing" /etc/hosts; then
+      echo "Adding console hostnames to /etc/hosts"
+      printf '%s\n' "${HOSTS_LINE}" | "${SUDO[@]}" tee -a /etc/hosts >/dev/null
+    fi
+
+    # Port 443 is privileged on the host, so the tunnel runs under sudo. It targets the guest's CRC ingress on 127.0.0.1:443.
+    # OAuth redirects to port 443 as well, so the tunnel must use 443 on both ends.
+    SSH_CONFIG="$(limactl list "${LIMA_INSTANCE}" --format '{{ "{{" }}.SSHConfigFile{{ "}}" }}')"
+    echo "Console: https://console-openshift-console.apps-crc.testing/ (Ctrl-C to stop)"
+    echo "Login: kubeadmin, or run 'crc console --credentials' in the guest for the passwords."
+    "${SUDO[@]}" ssh -F "${SSH_CONFIG}" -N -o ExitOnForwardFailure=yes -o ControlMaster=no -o ControlPath=none \
+      -L 127.0.0.1:443:127.0.0.1:443 "lima-${LIMA_INSTANCE}"
 
 # Host: run a recipe inside the guest, e.g. `just guest install-crc force=yes`
 guest recipe *args:
@@ -197,6 +232,36 @@ install-crc force="":
     echo "Installed: $("${TARGET}" version | head -n1)"
     echo "Ensure ${CRC_BIN_DIR} is on your PATH."
 
+# Guest: install the k9s binary into ~/bin. Pass force=yes to reinstall.
+install-k9s force="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source config/crc.env
+
+    ARCHIVE="k9s_Linux_amd64.tar.gz"
+    TARGET="${CRC_BIN_DIR}/k9s"
+
+    if [[ -x "${TARGET}" && "{{force}}" != "force=yes" ]]; then
+      echo "k9s already installed at ${TARGET}"
+      echo "Re-run with: just install-k9s force=yes"
+      exit 0
+    fi
+
+    WORK_DIR="$(mktemp -d)"
+    trap 'rm -rf "${WORK_DIR}"' EXIT
+
+    echo "Downloading ${ARCHIVE} and checksums from ${K9S_DOWNLOAD_BASE}"
+    curl -fsSL -o "${WORK_DIR}/${ARCHIVE}" "${K9S_DOWNLOAD_BASE}/${ARCHIVE}"
+    curl -fsSL -o "${WORK_DIR}/checksums.sha256" "${K9S_DOWNLOAD_BASE}/checksums.sha256"
+
+    echo "Verifying checksum"
+    (cd "${WORK_DIR}" && grep " ${ARCHIVE}\$" checksums.sha256 | sha256sum -c -)
+
+    tar -xzf "${WORK_DIR}/${ARCHIVE}" -C "${WORK_DIR}" k9s
+    mkdir -p "${CRC_BIN_DIR}"
+    install -m 0755 "${WORK_DIR}/k9s" "${TARGET}"
+    echo "Installed: $("${TARGET}" version --short 2>/dev/null | head -n1 || echo "${TARGET}")"
+
 # Guest: apply config/crc.env with `crc config set`. Run after install-crc, before crc-setup.
 configure-crc:
     #!/usr/bin/env bash
@@ -267,8 +332,7 @@ crc-setup:
     timeout 30m crc setup
     touch "${HOME}/.crc/setup-complete"
 
-# Guest: run `crc start` (about 20 minutes on first start). Retries because the REST API token step can
-# time out while kube-apiserver is still coming up; re-running `crc start` resumes the existing VM.
+# Guest: run `crc start` (about 20 minutes on first start). Retries on REST API token timeouts; re-running resumes the VM.
 crc-start:
     #!/usr/bin/env bash
     set -euo pipefail

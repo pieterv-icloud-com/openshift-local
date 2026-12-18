@@ -1,0 +1,320 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "check-prereqs",
+      "type": "shell",
+      "command": "just",
+      "args": [
+        "check-prereqs"
+      ],
+      "detail": "Guest: read-only preflight. Exits non-zero if any required check fails.",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated",
+        "showReuseMessage": false,
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "configure-crc",
+      "type": "shell",
+      "command": "just",
+      "args": [
+        "configure-crc"
+      ],
+      "detail": "Guest: apply config/crc.env with `crc config set`. Run after install-crc, before crc-setup.",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated",
+        "showReuseMessage": false,
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "console",
+      "type": "shell",
+      "command": "just",
+      "args": [
+        "console"
+      ],
+      "detail": "Host: forward the CRC console to https://console-openshift-console.apps-crc.testing on this machine. Runs in the foreground; Ctrl-C stops it.",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated",
+        "showReuseMessage": false,
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "crc-run",
+      "type": "shell",
+      "command": "just",
+      "args": [
+        "crc-run"
+      ],
+      "detail": "Guest: bring the cluster up. Runs only the steps that are still needed.",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated",
+        "showReuseMessage": false,
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "crc-setup",
+      "type": "shell",
+      "command": "just",
+      "args": [
+        "crc-setup"
+      ],
+      "detail": "Guest: run `crc setup` (installs the bundle, takes a while). Aborts after 30m and writes a marker on success.",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated",
+        "showReuseMessage": false,
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "crc-start",
+      "type": "shell",
+      "command": "just",
+      "args": [
+        "crc-start"
+      ],
+      "detail": "Guest: run `crc start` (about 20 minutes on first start). Retries on REST API token timeouts; re-running resumes the VM.",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated",
+        "showReuseMessage": false,
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "crc-status",
+      "type": "shell",
+      "command": "just",
+      "args": [
+        "crc-status"
+      ],
+      "detail": "Guest: show cluster status",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated",
+        "showReuseMessage": false,
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "crc-stop",
+      "type": "shell",
+      "command": "just",
+      "args": [
+        "crc-stop"
+      ],
+      "detail": "Guest: stop the cluster",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated",
+        "showReuseMessage": false,
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "down",
+      "type": "shell",
+      "command": "just",
+      "args": [
+        "down"
+      ],
+      "detail": "Host: stop the CRC cluster, then stop the Lima guest. Does not delete anything.",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated",
+        "showReuseMessage": false,
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "guest",
+      "type": "shell",
+      "command": "just",
+      "args": [
+        "guest"
+      ],
+      "detail": "Host: run a recipe inside the guest, e.g. `just guest install-crc force=yes`",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated",
+        "showReuseMessage": false,
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "install-crc",
+      "type": "shell",
+      "command": "just",
+      "args": [
+        "install-crc"
+      ],
+      "detail": "Guest: install the crc binary into ~/bin. Pass force=yes to reinstall.",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated",
+        "showReuseMessage": false,
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "install-k9s",
+      "type": "shell",
+      "command": "just",
+      "args": [
+        "install-k9s"
+      ],
+      "detail": "Guest: install the k9s binary into ~/bin. Pass force=yes to reinstall.",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated",
+        "showReuseMessage": false,
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "k9s",
+      "type": "shell",
+      "command": "just",
+      "args": [
+        "k9s"
+      ],
+      "detail": "Host: open k9s in the guest, connected to the CRC cluster. Quit k9s with :q.",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated",
+        "showReuseMessage": false,
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "shell",
+      "type": "shell",
+      "command": "just",
+      "args": [
+        "shell"
+      ],
+      "detail": "Host: open a shell in the guest",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated",
+        "showReuseMessage": false,
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "up",
+      "type": "shell",
+      "command": "just",
+      "args": [
+        "up"
+      ],
+      "detail": "Host: create and start the Lima guest, then copy the pull secret into it",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated",
+        "showReuseMessage": false,
+        "clear": true
+      },
+      "problemMatcher": []
+    }
+  ]
+}
